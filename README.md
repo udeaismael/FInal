@@ -261,6 +261,25 @@ Before running the project, ensure that you have the following installed:
 From the repository root:
 
 ```bash
+# 1. up infrastructure
+cd docker
+docker compose up -d
+
+# 2. Genrate initial migrations (first time)
+cd ../src/RentalAPI.Api
+dotnet ef migrations add InitialCreate --project ../RentalAPI.Infrastructure -- --environment Development
+dotnet ef database update -- --environment Development
+
+------------------------------------------------------------------
+
+# 3. Run in local
+dotnet run --project src/RentalAPI.Api
+
+# 4. Run Worker
+dotnet run --project src/RentalAPI.Worker
+```
+
+```bash
 cd docker
 docker compose up --build -d
 ```
