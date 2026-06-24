@@ -1,0 +1,106 @@
+@model PropertyFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+@if (Model.Id is not null)
+{
+    <input type="hidden" asp-for="Id" />
+}
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label fw-semibold"></label>
+        <input asp-for="Title" class="form-control" placeholder="Ej. Hermosa Villa con piscina en El Poblado" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold"></label>
+        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe tu propiedad: amenidades, ubicación, reglas..."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="City" class="form-label fw-semibold"></label>
+        <input asp-for="City" class="form-control" placeholder="Ej. Medellín" />
+        <span asp-validation-for="City" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Address" class="form-label fw-semibold"></label>
+        <input asp-for="Address" class="form-control" placeholder="Ej. Calle 10 #43-50, El Poblado" />
+        <span asp-validation-for="Address" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PricePerNight" class="form-label fw-semibold"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="PricePerNight" type="number" step="1000" class="form-control" />
+        </div>
+        <span asp-validation-for="PricePerNight" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="MaxGuests" class="form-label fw-semibold"></label>
+        <input asp-for="MaxGuests" type="number" min="1" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Bedrooms" class="form-label fw-semibold"></label>
+        <input asp-for="Bedrooms" type="number" min="0" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Bathrooms" class="form-label fw-semibold"></label>
+        <input asp-for="Bathrooms" type="number" min="0" class="form-control" />
+    </div>
+
+    <!-- IMAGE UPLOAD -->
+    <div class="col-12">
+        <label asp-for="Image" class="form-label fw-semibold">
+            <i class="fa-solid fa-image me-1"></i>Imagen de la propiedad
+        </label>
+        @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+        {
+            <div class="mb-2">
+                <img src="@Model.CurrentImageUrl" style="height:140px;border-radius:8px;object-fit:cover;" alt="Imagen actual" />
+                <p class="small text-muted mt-1">Imagen actual. Sube una nueva para reemplazarla.</p>
+            </div>
+        }
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('imageInput').click()">
+            <i class="fa-solid fa-cloud-arrow-up fa-2x mb-2" style="color:var(--rk-primary);"></i>
+            <p class="mb-0 fw-semibold">Haz clic o arrastra una imagen aquí</p>
+            <p class="small text-muted">JPG, PNG · Máximo 5MB</p>
+            <img id="imgPreview" style="display:none;max-height:180px;border-radius:8px;margin-top:10px;" alt="Vista previa" />
+        </div>
+        <input asp-for="Image" id="imageInput" type="file" class="d-none" accept="image/*" onchange="previewImage(this)" />
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary text-white px-4">
+        <i class="fa-solid fa-floppy-disk me-2"></i>Guardar propiedad
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+function previewImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const prev = document.getElementById('imgPreview');
+        prev.src = e.target.result;
+        prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const input = document.getElementById('imageInput');
+    input.files = e.dataTransfer.files;
+    previewImage(input);
+});
+</script>
+}

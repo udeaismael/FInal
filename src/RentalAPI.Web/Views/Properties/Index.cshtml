@@ -1,0 +1,75 @@
+@model PropertySearchViewModel
+@{ ViewData["Title"] = "Propiedades"; }
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-0">Explora propiedades</h2>
+            <p class="text-muted small mb-0">@Model.Results.Count propiedad(es) encontrada(s)</p>
+        </div>
+    </div>
+
+    <div class="card-rentakey p-3 mb-4">
+        <form asp-controller="Properties" asp-action="Index" method="get">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Ciudad</label>
+                    <input type="text" name="city" value="@Model.City" class="form-control" placeholder="Ej. Cartagena" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Check-in</label>
+                    <input type="date" name="checkIn" value="@Model.CheckIn?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Check-out</label>
+                    <input type="date" name="checkOut" value="@Model.CheckOut?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary text-white w-100" type="submit">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>Buscar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var p in Model.Results)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card card-rentakey h-100">
+                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                    {
+                        <img src="@p.ImageUrl" class="property-img" alt="@p.Title" />
+                    }
+                    else
+                    {
+                        <div class="property-thumb"><i class="fa-solid fa-house"></i></div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@p.Title</h5>
+                        <p class="text-muted mb-1 small"><i class="fa-solid fa-location-dot me-1"></i>@p.City</p>
+                        <p class="mb-2 small text-muted">
+                            <i class="fa-solid fa-bed me-1"></i>@p.Bedrooms ·
+                            <i class="fa-solid fa-bath me-1"></i>@p.Bathrooms ·
+                            <i class="fa-solid fa-user-group me-1"></i>@p.MaxGuests
+                        </p>
+                        <p class="fw-bold text-gradient fs-5 mb-3">$@p.PricePerNight.ToString("N0") <span class="fw-normal fs-6 text-muted">/ noche</span></p>
+                        <a class="btn btn-primary text-white w-100" asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id">
+                            <i class="fa-solid fa-eye me-1"></i>Ver detalle
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!Model.Results.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-magnifying-glass fa-3x text-muted mb-3 d-block"></i>
+                <h5 class="text-muted">No se encontraron propiedades</h5>
+                <p class="text-muted small">Intenta con otros criterios de búsqueda</p>
+                <a asp-controller="Properties" asp-action="Index" class="btn btn-outline-primary">Ver todas</a>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,84 @@
+@model MyReservationsViewModel
+@{ ViewData["Title"] = "Mis Reservas"; }
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-1">Mis Reservas</h2>
+    <p class="text-muted mb-4">Gestiona tus reservas activas y pasadas</p>
+
+    @if (!Model.Reservations.Any())
+    {
+        <div class="text-center py-5 card-rentakey p-4">
+            <i class="fa-solid fa-calendar-xmark fa-3x text-muted mb-3 d-block"></i>
+            <h5 class="text-muted">Aún no tienes reservas</h5>
+            <p class="text-muted small">Explora nuestras propiedades y haz tu primera reserva</p>
+            <a asp-controller="Properties" asp-action="Index" class="btn btn-primary text-white">
+                <i class="fa-solid fa-magnifying-glass me-2"></i>Explorar propiedades
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var r in Model.Reservations)
+            {
+                <div class="col-12">
+                    <div class="card card-rentakey p-0 overflow-hidden">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-auto" style="width:8px;background:@(r.Status=="Confirmed"?"var(--rk-success)":r.Status=="Cancelled"?"var(--rk-danger)":"var(--rk-warning)");min-height:100px;"></div>
+                            @if (!string.IsNullOrEmpty(r.PropertyImageUrl))
+                            {
+                                <div class="col-auto d-none d-md-block" style="width:120px;">
+                                    <img src="@r.PropertyImageUrl" style="width:120px;height:100px;object-fit:cover;" alt="Property" />
+                                </div>
+                            }
+                            <div class="col p-3">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">@(r.PropertyTitle ?? "Propiedad")</h5>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fa-solid fa-location-dot me-1"></i>@r.PropertyCity
+                                        </p>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fa-solid fa-calendar me-1"></i>
+                                            Check-in: <strong>@r.CheckIn.ToString("dd/MM/yyyy")</strong> 14:00 ·
+                                            Check-out: <strong>@r.CheckOut.ToString("dd/MM/yyyy")</strong> 12:00
+                                        </p>
+                                        <p class="text-muted small mb-0">
+                                            <i class="fa-solid fa-moon me-1"></i>
+                                            @((r.CheckOut.Date - r.CheckIn.Date).Days) noches ·
+                                            <strong class="text-gradient">$@r.TotalPrice.ToString("N0")</strong> total
+                                        </p>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="badge badge-status-@r.Status.ToLower() px-3 py-2">
+                                            @(r.Status == "Confirmed" ? "✅ Confirmada" :
+                                              r.Status == "Cancelled" ? "❌ Cancelada" : r.Status)
+                                        </span>
+                                        @if (r.Status is "Confirmed" or "Pending")
+                                        {
+                                            <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
+                                                  onsubmit="return confirmCancel()">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    <i class="fa-solid fa-xmark me-1"></i>Cancelar
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+function confirmCancel() {
+    return confirm('¿Seguro que deseas cancelar esta reserva? Recibirás un correo de confirmación.');
+}
+</script>
+}

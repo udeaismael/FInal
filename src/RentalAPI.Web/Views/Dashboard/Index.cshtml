@@ -1,0 +1,168 @@
+@model DashboardViewModel
+@using RentalAPI.Web.Models
+@{
+    ViewData["Title"] = "Panel Propietario";
+    Layout = "_OwnerLayout";
+}
+
+<h2 class="fw-bold mb-1">Panel del Propietario</h2>
+<p class="text-muted mb-4">Resumen en tiempo real de tus propiedades y reservas</p>
+
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card kpi-card bg-income p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="mb-1 opacity-75 small fw-semibold">💰 Ingresos Totales</p>
+                    <h3 class="fw-bold mb-0">$@Model.TotalIncome.ToString("N0")</h3>
+                    <small class="opacity-75">reservas confirmadas</small>
+                </div>
+                <i class="fa-solid fa-sack-dollar fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card kpi-card bg-occupancy p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="mb-1 opacity-75 small fw-semibold">📊 Ocupación (30 días)</p>
+                    <h3 class="fw-bold mb-0">@Model.OccupancyRate%</h3>
+                    <small class="opacity-75">propiedades activas</small>
+                </div>
+                <i class="fa-solid fa-chart-pie fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card kpi-card bg-reservations p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="mb-1 opacity-75 small fw-semibold">📅 Reservas</p>
+                    <h3 class="fw-bold mb-0">@Model.TotalReservations</h3>
+                    <small class="opacity-75">
+                        ✅ @Model.ConfirmedReservations confirmadas ·
+                        ❌ @Model.CancelledReservations canceladas
+                    </small>
+                </div>
+                <i class="fa-solid fa-calendar-check fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card kpi-card bg-profitability p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="mb-1 opacity-75 small fw-semibold">🏠 Propiedades</p>
+                    <h3 class="fw-bold mb-0">@Model.TotalProperties</h3>
+                    <small class="opacity-75">
+                        @Model.ActiveProperties activas ·
+                        $@Model.AveragePricePerNight.ToString("N0") prom/noche
+                    </small>
+                </div>
+                <i class="fa-solid fa-house fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card card-rentakey p-3">
+            <h6 class="fw-bold mb-3">Precio por noche por propiedad</h6>
+            @if (Model.PropertyLabels.Any())
+            {
+                <canvas id="priceChart" height="220"></canvas>
+            }
+            else
+            {
+                <p class="text-muted text-center py-4">Aún no tienes propiedades publicadas.</p>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-rentakey p-3">
+            <h6 class="fw-bold mb-3">Propiedades por ciudad</h6>
+            @if (Model.PropertiesByCity.Any())
+            {
+                <canvas id="cityChart" height="220"></canvas>
+            }
+            else
+            {
+                <p class="text-muted text-center py-4">Sin datos aún.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- RECENT RESERVATIONS -->
+@if (Model.RecentReservations.Any())
+{
+    <div class="card card-rentakey p-3 mb-4">
+        <h6 class="fw-bold mb-3">Últimas reservas recibidas</h6>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Propiedad</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.RecentReservations)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.PropertyTitle</td>
+                            <td>@r.CheckIn.ToString("dd/MM/yyyy")</td>
+                            <td>@r.CheckOut.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-bold text-gradient">$@r.TotalPrice.ToString("N0")</td>
+                            <td>
+                                <span class="badge badge-status-@r.Status.ToLower()">@r.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="text-end">
+    <a class="btn btn-primary text-white" asp-controller="OwnerProperties" asp-action="Index">
+        <i class="fa-solid fa-house me-1"></i>Gestionar propiedades
+    </a>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    @if (Model.PropertyLabels.Any())
+    {
+        <text>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PropertyLabels));
+        const prices = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PropertyPrices));
+        new Chart(document.getElementById('priceChart'), {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'COP / noche', data: prices, backgroundColor: '#4F46E5', borderRadius: 6 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        </text>
+    }
+    @if (Model.PropertiesByCity.Any())
+    {
+        <text>
+        const cityLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PropertiesByCity.Keys));
+        const cityValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PropertiesByCity.Values));
+        new Chart(document.getElementById('cityChart'), {
+            type: 'doughnut',
+            data: { labels: cityLabels, datasets: [{ data: cityValues, backgroundColor: ['#4F46E5','#7C3AED','#EC4899','#06B6D4','#10B981','#F59E0B'] }] },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+        </text>
+    }
+</script>
+}

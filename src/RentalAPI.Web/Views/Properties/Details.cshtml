@@ -1,0 +1,155 @@
+@model RentalAPI.Web.Models.PropertyDto
+@{ ViewData["Title"] = Model.Title; }
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Properties" asp-action="Index">Propiedades</a></li>
+            <li class="breadcrumb-item active">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" class="w-100 rounded-3 mb-4" style="height:380px;object-fit:cover;" alt="@Model.Title" />
+            }
+            else
+            {
+                <div class="property-thumb w-100 rounded-3 mb-4" style="height:320px;font-size:4rem;">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+            }
+
+            <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                <h1 class="fw-bold mb-0">@Model.Title</h1>
+                <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-circle-check me-1"></i>Verificado</span>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @* Formulario oculto para antiforgery *@
+                    <form id="wishlistForm" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                    </form>
+                    <button id="wishlistBtn" class="btn btn-outline-accent btn-sm" onclick="toggleWishlist('@Model.Id')">
+                        <i class="fa-regular fa-heart me-1"></i>Favorito
+                    </button>
+                }
+            </div>
+
+            <p class="text-muted mb-3"><i class="fa-solid fa-location-dot me-1"></i>@Model.City · @Model.Address</p>
+
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="detail-stat"><i class="fa-solid fa-bed text-primary"></i><span>@Model.Bedrooms habitaciones</span></div>
+                </div>
+                <div class="col-4">
+                    <div class="detail-stat"><i class="fa-solid fa-bath text-info"></i><span>@Model.Bathrooms baños</span></div>
+                </div>
+                <div class="col-4">
+                    <div class="detail-stat"><i class="fa-solid fa-user-group text-success"></i><span>@Model.MaxGuests huéspedes</span></div>
+                </div>
+            </div>
+
+            <div class="card-rentakey p-4 mb-4">
+                <h5 class="fw-bold mb-2">Descripción</h5>
+                <p class="text-muted">@Model.Description</p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-rentakey p-4 mb-3 sticky-top" style="top:80px;">
+                <div class="text-center mb-3">
+                    <span class="fw-bold text-gradient fs-2">$@Model.PricePerNight.ToString("N0")</span>
+                    <span class="text-muted"> / noche</span>
+                </div>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-primary text-white w-100 mb-3"
+                       asp-controller="Reservations" asp-action="Create" asp-route-propertyId="@Model.Id">
+                        <i class="fa-solid fa-calendar-check me-2"></i>Reservar ahora
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary text-white w-100 mb-3" asp-controller="Account" asp-action="Login">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Iniciar sesión para reservar
+                    </a>
+                }
+
+                <a href="https://wa.me/573024657075?text=Hola!%20Estoy%20interesado%20en%20la%20propiedad%20'@Uri.EscapeDataString(Model.Title)'%20en%20@Uri.EscapeDataString(Model.City)"
+                   target="_blank" class="btn btn-whatsapp w-100 mb-3">
+                    <i class="fa-brands fa-whatsapp me-2"></i>Contactar al propietario
+                </a>
+
+                @if (Model.Owner != null)
+                {
+                    <div class="owner-card">
+                        <div class="owner-avatar"><i class="fa-solid fa-user"></i></div>
+                        <div>
+                            <div class="fw-semibold">@Model.Owner.FirstName @Model.Owner.LastName</div>
+                            <div class="small text-muted">Propietario verificado</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast notification favorito -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999;">
+    <div id="wishlistToast" class="toast align-items-center text-white border-0" role="alert"
+         style="background:linear-gradient(135deg,#EC4899,#7C3AED);">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold">
+                <span id="toastMessage">❤️ ¡Agregado a tus favoritos!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// ✅ Toma el token del formulario oculto — funciona con el cookie auth de ASP.NET
+function getAntiForgery() {
+    return document.querySelector('#wishlistForm input[name="__RequestVerificationToken"]')?.value ?? '';
+}
+
+async function toggleWishlist(propertyId) {
+    const btn = document.getElementById('wishlistBtn');
+    const isActive = btn.classList.contains('active-wishlist');
+
+    try {
+        const url   = isActive ? `/Wishlist/Remove/${propertyId}` : `/Wishlist/Add/${propertyId}`;
+        const token = getAntiForgery();
+
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'RequestVerificationToken': token,
+                'X-Requested-With': 'XMLHttpRequest'    // ✅ Header para que el controlador devuelva JSON
+            }
+        });
+
+        if (resp.ok) {
+            btn.classList.toggle('active-wishlist');
+            const msg = isActive ? '❌ Quitado de favoritos' : '❤️ ¡Agregado a tus favoritos!';
+            document.getElementById('toastMessage').textContent = msg;
+            new bootstrap.Toast(document.getElementById('wishlistToast'), { delay: 3000 }).show();
+            btn.innerHTML = isActive
+                ? '<i class="fa-regular fa-heart me-1"></i>Favorito'
+                : '<i class="fa-solid fa-heart me-1"></i>En favoritos';
+        } else {
+            console.error('Wishlist error:', resp.status, await resp.text());
+        }
+    } catch (e) {
+        console.error('Wishlist fetch error:', e);
+    }
+}
+</script>
+}

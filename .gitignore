@@ -1,0 +1,61 @@
+# Build and tool-generated outputs
+[Bb]in/
+[Oo]bj/
+[Tt]estResults/
+.vs/
+.idea/
+.vscode/
+
+# User / IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.dbmdl
+*.jfm
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
+*.cache
+*.swp
+*.swo
+*.pid
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.pem
+*.key
+*.crt
+
+# Database and storage local artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Package managers and dependencies
+node_modules/
+vendor/
+packages/
+coverage/
+
+# Docker local data
+docker-data/
+volumes/
+
+# Local uploads and generated content
+uploads/
+wwwroot/uploads/
+temp_kyc/

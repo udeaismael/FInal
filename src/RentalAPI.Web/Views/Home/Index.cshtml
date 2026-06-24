@@ -1,0 +1,194 @@
+@model PropertySearchViewModel
+@{ ViewData["Title"] = "Inicio"; }
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="hero-bg-shapes">
+        <div class="hero-shape hero-shape-1"></div>
+        <div class="hero-shape hero-shape-2"></div>
+        <div class="hero-shape hero-shape-3"></div>
+    </div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-hero">
+            <div class="col-lg-6">
+                <span class="hero-badge">✨ Verificación con IA incluida</span>
+                <h1 class="hero-title">Tu próxima estadía perfecta te espera</h1>
+                <p class="hero-subtitle">Propiedades verificadas, reservas seguras y validación de identidad con IA. Descubre experiencias únicas en Colombia.</p>
+
+                <!-- SEARCH BAR -->
+                <div class="hero-search-card">
+                    <form asp-controller="Properties" asp-action="Index" method="get">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <label class="search-label"><i class="fa-solid fa-location-dot me-1"></i>¿A dónde vas?</label>
+                                <input type="text" name="city" class="form-control search-input" placeholder="Ciudad o municipio" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="search-label"><i class="fa-solid fa-calendar me-1"></i>Llegada</label>
+                                <input type="date" name="checkIn" class="form-control search-input" />
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-search w-100" type="submit">
+                                    <i class="fa-solid fa-magnifying-glass me-2"></i>Buscar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="hero-stats mt-4">
+                    <div class="hero-stat"><span class="stat-num">500+</span><span class="stat-label">Propiedades</span></div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat"><span class="stat-num">2K+</span><span class="stat-label">Viajeros felices</span></div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat"><span class="stat-num">50+</span><span class="stat-label">Ciudades</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+                <div class="hero-cards-stack">
+                    <div class="floating-card fc-1">
+                        <div class="fc-img"><i class="fa-solid fa-house"></i></div>
+                        <div class="fc-info">
+                            <div class="fc-title">Casa en Cartagena</div>
+                            <div class="fc-price text-gradient">$350.000 / noche</div>
+                        </div>
+                        <span class="fc-badge">⭐ 4.9</span>
+                    </div>
+                    <div class="floating-card fc-2">
+                        <div class="fc-img fc-img-2"><i class="fa-solid fa-building"></i></div>
+                        <div class="fc-info">
+                            <div class="fc-title">Apto en Medellín</div>
+                            <div class="fc-price text-gradient">$180.000 / noche</div>
+                        </div>
+                        <span class="fc-badge">⭐ 4.8</span>
+                    </div>
+                    <div class="floating-card fc-3">
+                        <i class="fa-solid fa-shield-check me-2 text-success"></i>
+                        <span style="font-size:13px;color:#334155;">Identidad <strong>Verificada ✓</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">¿Por qué elegir RentaKey?</h2>
+            <p class="text-muted">La plataforma de alquileres más confiable de Colombia</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card text-center">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h5 class="mt-3 fw-semibold">Verificación KYC</h5>
+                    <p class="text-muted small">Tu identidad y la de los propietarios verificadas con IA.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#EC4899,#7C3AED)">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h5 class="mt-3 fw-semibold">Reserva Instantánea</h5>
+                    <p class="text-muted small">Confirma tu reserva en segundos sin esperar aprobación.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#06B6D4,#10B981)">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                    </div>
+                    <h5 class="mt-3 fw-semibold">Notificaciones</h5>
+                    <p class="text-muted small">Recibe correos en cada paso de tu reserva.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h5 class="mt-3 fw-semibold">Soporte 24/7</h5>
+                    <p class="text-muted small">Chatbot inteligente para resolver tus dudas al instante.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED PROPERTIES -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Propiedades destacadas</h2>
+            <p class="text-muted mb-0">Las mejores opciones verificadas para ti</p>
+        </div>
+        <a asp-controller="Properties" asp-action="Index" class="btn btn-outline-primary">
+            Ver todas <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        @foreach (var p in Model.Results.Take(6))
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card card-rentakey h-100">
+                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                    {
+                        <img src="@p.ImageUrl" class="property-img" alt="@p.Title" />
+                    }
+                    else
+                    {
+                        <div class="property-thumb"><i class="fa-solid fa-house"></i></div>
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="card-title mb-0">@p.Title</h5>
+                            <span class="badge bg-success-subtle text-success small">Verificado</span>
+                        </div>
+                        <p class="text-muted mb-1 small"><i class="fa-solid fa-location-dot me-1"></i>@p.City</p>
+                        <p class="mb-2 small text-muted">
+                            <i class="fa-solid fa-bed me-1"></i>@p.Bedrooms hab ·
+                            <i class="fa-solid fa-bath me-1"></i>@p.Bathrooms baños ·
+                            <i class="fa-solid fa-user-group me-1"></i>@p.MaxGuests huéspedes
+                        </p>
+                        <p class="fw-bold text-gradient fs-5 mb-3">$@p.PricePerNight.ToString("N0") <span class="fw-normal fs-6 text-muted">/ noche</span></p>
+                        <a class="btn btn-primary text-white w-100" asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id">
+                            <i class="fa-solid fa-eye me-1"></i>Ver detalle
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!Model.Results.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-house-crack fa-3x text-muted mb-3 d-block"></i>
+                <p class="text-muted">Aún no hay propiedades publicadas.</p>
+                <a asp-controller="Properties" asp-action="Index" class="btn btn-primary text-white">Explorar</a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-section my-5">
+    <div class="container">
+        <div class="cta-card">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h3 class="fw-bold text-white mb-2">¿Tienes una propiedad?</h3>
+                    <p class="text-white opacity-75 mb-0">Publica tu propiedad en RentaKey y empieza a recibir reservas verificadas hoy mismo.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-light fw-semibold px-4">
+                        <i class="fa-solid fa-plus me-2"></i>Publicar propiedad
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

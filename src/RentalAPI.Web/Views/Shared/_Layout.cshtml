@@ -1,0 +1,187 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - RentaKey</title>
+    <link rel="icon" href="~/images/logo.png" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-rentakey shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.png" alt="RentaKey" height="36" />
+                <span class="fw-bold fs-5">RentaKey</span>
+            </a>
+            <button class="navbar-toggler border-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto ms-3">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Properties" asp-action="Index">Propiedades</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Index">Mis Reservas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Wishlist" asp-action="Index"><i class="fa-regular fa-heart me-1"></i>Favoritos</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Kyc" asp-action="Upload">Verificación KYC</a></li>
+                        @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high me-1"></i>Panel</a></li>
+                        }
+                    }
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-circle-user"></i>@User.GetFirstName()
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                <li><span class="dropdown-item-text small text-muted">@User.GetRole()</span></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
+                        <li class="nav-item"><a class="btn btn-accent ms-2 text-white px-3" asp-controller="Account" asp-action="Register">Registrarse</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @if (TempData["Success"] is string success)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center">
+                    <i class="fa-solid fa-circle-check me-2 fs-5"></i>@success
+                    <button class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center">
+                    <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>@err
+                    <button class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Warning"] is string warn)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center">
+                    <i class="fa-solid fa-exclamation-circle me-2 fs-5"></i>@warn
+                    <button class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="footer-rentakey mt-5 py-4">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <img src="~/images/logo.png" height="28" alt="RentaKey" />
+                <span class="small">© @DateTime.Now.Year RentaKey · Propiedades verificadas con IA</span>
+            </div>
+            <div class="small">
+                <a href="#" class="me-3">Términos</a>
+                <a href="#" class="me-3">Privacidad</a>
+                <a href="https://wa.me/573024657075" target="_blank">Soporte</a>
+            </div>
+        </div>
+    </footer>
+
+    @* CHATBOT - Solo para usuarios logueados *@
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div id="chatbot-bubble">
+            <div id="chatbot-window">
+                <div class="chatbot-header">
+                    <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <div class="fw-semibold" style="font-size:14px;">Asistente RentaKey</div>
+                        <div style="font-size:11px;opacity:.8;">¿En qué te puedo ayudar?</div>
+                    </div>
+                    <button onclick="toggleChat()" style="margin-left:auto;background:none;border:none;color:#fff;font-size:16px;">✕</button>
+                </div>
+                <div id="chatbot-messages">
+                    <div class="chat-msg bot">👋 ¡Hola! Soy el asistente de RentaKey. Puedo ayudarte con preguntas sobre la app.</div>
+                </div>
+                <div class="chatbot-input">
+                    <input type="text" id="chatInput" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter') sendChat()" />
+                    <button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+            <button id="chatbot-toggle" onclick="toggleChat()" title="Abrir asistente">
+                <i class="fa-solid fa-robot" id="chatIcon"></i>
+            </button>
+        </div>
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+    let chatOpen = false;
+    function toggleChat() {
+        chatOpen = !chatOpen;
+        document.getElementById('chatbot-window').style.display = chatOpen ? 'block' : 'none';
+        document.getElementById('chatIcon').className = chatOpen ? 'fa-solid fa-times' : 'fa-solid fa-robot';
+    }
+
+    async function sendChat() {
+        const input = document.getElementById('chatInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        appendMsg(msg, 'user');
+        input.value = '';
+
+        const thinking = appendMsg('...', 'bot');
+        try {
+            const resp = await fetch('/Chat/Message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await resp.json();
+            thinking.textContent = data.reply;
+        } catch {
+            thinking.textContent = 'Error al conectar. Intenta más tarde.';
+        }
+    }
+
+    function appendMsg(text, type) {
+        const container = document.getElementById('chatbot-messages');
+        const div = document.createElement('div');
+        div.className = `chat-msg ${type}`;
+        div.textContent = text;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return div;
+    }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

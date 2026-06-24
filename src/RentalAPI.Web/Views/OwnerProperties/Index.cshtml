@@ -1,0 +1,123 @@
+@model List<RentalAPI.Web.Models.PropertyDto>
+@{ ViewData["Title"] = "Mis Propiedades"; Layout = "_OwnerLayout"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Mis Propiedades</h2>
+        <p class="text-muted small mb-0">@Model.Count propiedad(es) publicada(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary text-white">
+        <i class="fa-solid fa-plus me-2"></i>Nueva propiedad
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 card-rentakey p-4">
+        <i class="fa-solid fa-house-circle-plus fa-3x mb-3 d-block text-muted"></i>
+        <h5>Aún no tienes propiedades</h5>
+        <p class="text-muted">Publica tu primera propiedad y empieza a recibir reservas</p>
+        <a asp-action="Create" class="btn btn-primary text-white">
+            <i class="fa-solid fa-plus me-2"></i>Crear propiedad
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-rentakey h-100">
+                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                    {
+                        <img src="@p.ImageUrl" class="property-img" alt="@p.Title" />
+                    }
+                    else
+                    {
+                        <div class="property-thumb"><i class="fa-solid fa-house"></i></div>
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title mb-1">@p.Title</h5>
+                            @if (p.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success small">Activa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger small">Inactiva</span>
+                            }
+                        </div>
+                        <p class="text-muted small mb-1"><i class="fa-solid fa-location-dot me-1"></i>@p.City</p>
+                        <p class="mb-2 small">
+                            <i class="fa-solid fa-bed me-1"></i>@p.Bedrooms ·
+                            <i class="fa-solid fa-bath me-1"></i>@p.Bathrooms ·
+                            <i class="fa-solid fa-user-group me-1"></i>@p.MaxGuests
+                        </p>
+                        <p class="fw-bold text-gradient mb-3">$@p.PricePerNight.ToString("N0") / noche</p>
+
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="fa-solid fa-pen me-1"></i>Editar
+                            </a>
+                            <button class="btn btn-outline-danger btn-sm flex-fill"
+                                    onclick="confirmDelete('@p.Id', '@p.Title')">
+                                <i class="fa-solid fa-trash me-1"></i>Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3 border-0">
+            <div class="modal-header" style="background:linear-gradient(135deg,#EF4444,#F59E0B);border-radius:12px 12px 0 0;">
+                <h5 class="modal-title text-white fw-bold">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>¿Eliminar propiedad?
+                </h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2">Vas a eliminar: <strong id="deletePropertyTitle"></strong></p>
+                <div class="alert alert-warning" id="reservationsWarning" style="display:none;">
+                    <i class="fa-solid fa-users me-2"></i>
+                    <strong>¡Atención!</strong> Esta propiedad tiene reservas activas. Al eliminarla,
+                    los clientes con reservas serán notificados automáticamente.
+                </div>
+                <p class="text-muted small">Esta acción desactivará la propiedad y no aparecerá más en el catálogo.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="deleteForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger text-white">
+                        <i class="fa-solid fa-trash me-2"></i>Sí, eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(id, title) {
+    document.getElementById('deletePropertyTitle').textContent = title;
+    document.getElementById('deleteForm').action = `/OwnerProperties/Delete/${id}`;
+    // Show modal - check reservations via API first
+    fetch(`/api/properties/${id}`, { headers: { 'Accept': 'application/json' } })
+        .then(r => r.json())
+        .catch(() => null)
+        .finally(() => {
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        });
+}
+</script>
+}
